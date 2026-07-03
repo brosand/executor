@@ -134,6 +134,7 @@ export interface IntegrationAccountHandoff {
     readonly authorizationUrl?: string;
     readonly tokenUrl?: string;
     readonly resource?: string;
+    readonly audience?: string;
   };
 }
 

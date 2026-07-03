@@ -665,6 +665,41 @@ describe("exchangeClientCredentials", () => {
       expect(JSON.stringify(exit.cause)).toContain("Token URL must use https: or loopback http:");
     }),
   );
+
+  it.effect("sends `audience` in the token request body only when configured", () =>
+    withTokenEndpoint(tokenResponse(validRefreshBody), ({ tokenUrl }) =>
+      Effect.gen(function* () {
+        const bodies: string[] = [];
+        const customFetch: typeof globalThis.fetch = (async (input, init) => {
+          bodies.push(
+            input instanceof Request ? await input.clone().text() : String(init?.body ?? ""),
+          );
+          // oxlint-disable-next-line executor/no-raw-fetch -- boundary: test fetch adapter delegates to the local token endpoint
+          return fetch(input, init);
+        }) as typeof globalThis.fetch;
+
+        yield* exchangeClientCredentials({
+          tokenUrl,
+          clientId: "cid",
+          clientSecret: "secret",
+          audience: "https://tenant.auth0.com/api/v2/",
+          fetch: customFetch,
+        });
+        yield* exchangeClientCredentials({
+          tokenUrl,
+          clientId: "cid",
+          clientSecret: "secret",
+          fetch: customFetch,
+        });
+
+        expect(bodies).toHaveLength(2);
+        expect(bodies[0]).toContain(
+          `audience=${encodeURIComponent("https://tenant.auth0.com/api/v2/")}`,
+        );
+        expect(bodies[1]).not.toContain("audience=");
+      }),
+    ),
+  );
 });
 
 describe("refreshAccessToken", () => {

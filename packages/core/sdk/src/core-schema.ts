@@ -208,6 +208,9 @@ export const coreTables = defineTables({
       // re-minted access token stays bound to the same resource. Null when the
       // provider doesn't use resource indicators.
       resource: nullableTextColumn("resource"),
+      // Auth0-style `audience` sent on authorize + token requests. Proprietary
+      // (not RFC 6749/8707); null when the provider doesn't use it.
+      audience: nullableTextColumn("audience"),
       // Where this oauth_client came from. Null in old databases is treated as
       // "manual" by the service layer.
       origin_kind: nullableTextColumn("origin_kind"),

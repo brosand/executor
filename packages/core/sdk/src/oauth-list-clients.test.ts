@@ -90,6 +90,7 @@ describe("oauth.listClients", () => {
           authorizationUrl: "https://acme.test/authorize",
           tokenUrl: "https://acme.test/token",
           resource: null,
+          audience: null,
           clientId: "org-client-id",
           origin: { kind: "manual" },
         });

@@ -994,6 +994,7 @@ function AddAccountModalView(props: AddAccountModalProps) {
         : {}),
       ...(oauthClientHandoff.tokenUrl ? { tokenUrl: oauthClientHandoff.tokenUrl } : {}),
       ...(oauthClientHandoff.resource ? { resource: oauthClientHandoff.resource } : {}),
+      ...(oauthClientHandoff.audience ? { audience: oauthClientHandoff.audience } : {}),
       ...(grant ? { grant } : {}),
       ...(oauthClientHandoff.clientId ? { clientId: oauthClientHandoff.clientId } : {}),
     };

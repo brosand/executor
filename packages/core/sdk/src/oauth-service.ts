@@ -277,6 +277,7 @@ interface LoadedOAuthClient {
   /** Resolved literal secret (read from the provider via the stored item id). */
   readonly clientSecret: string;
   readonly resource: string | null;
+  readonly audience: string | null;
 }
 
 /** Where an OAuth app's client secret is stored in the default writable
@@ -511,6 +512,7 @@ export const makeOAuthService = (deps: OAuthServiceDeps): OAuthService => {
           client_id: input.clientId,
           client_secret_item_id: clientSecretItemIdValue,
           resource: input.resource ?? null,
+          audience: input.audience ?? null,
           origin_kind: input.origin?.kind ?? "manual",
           origin_integration:
             input.origin?.kind === "dynamic_client_registration"
@@ -678,6 +680,7 @@ export const makeOAuthService = (deps: OAuthServiceDeps): OAuthService => {
               authorizationUrl: String(row.authorization_url),
               tokenUrl: String(row.token_url),
               resource: row.resource == null ? null : String(row.resource),
+              audience: row.audience == null ? null : String(row.audience),
               clientId: String(row.client_id),
               origin: parseOAuthClientOrigin(row),
             } satisfies OAuthClientSummary);
@@ -735,6 +738,7 @@ export const makeOAuthService = (deps: OAuthServiceDeps): OAuthService => {
               clientId: String(row.client_id),
               clientSecret,
               resource: row.resource == null ? null : String(row.resource),
+              audience: row.audience == null ? null : String(row.audience),
             } satisfies LoadedOAuthClient;
           });
         }),
@@ -809,6 +813,7 @@ export const makeOAuthService = (deps: OAuthServiceDeps): OAuthService => {
           clientSecret: client.clientSecret,
           scopes: requestedScopes,
           resource: client.resource ?? undefined,
+          audience: client.audience ?? undefined,
           endpointUrlPolicy: deps.endpointUrlPolicy,
           fetch,
         }).pipe(
@@ -906,6 +911,7 @@ export const makeOAuthService = (deps: OAuthServiceDeps): OAuthService => {
             state: providerState,
             codeChallenge: challenge,
             resource: client.resource ?? undefined,
+            audience: client.audience ?? undefined,
             // Provider quirks (Google: access_type=offline + prompt=consent) —
             // without these Google returns no refresh token and won't re-consent
             // to widen scopes on reconnect.
@@ -1003,6 +1009,7 @@ export const makeOAuthService = (deps: OAuthServiceDeps): OAuthService => {
         codeVerifier: session.pkceVerifier,
         code: input.code,
         resource: client.resource ?? undefined,
+        audience: client.audience ?? undefined,
         endpointUrlPolicy: deps.endpointUrlPolicy,
         fetch,
       }).pipe(

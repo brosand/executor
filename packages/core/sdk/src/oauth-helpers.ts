@@ -129,6 +129,9 @@ export type BuildAuthorizationUrlInput = {
    *  Parameter Implementation" requires clients to send this on every
    *  authorization request, regardless of AS support. */
   readonly resource?: string;
+  /** Auth0-style `audience` parameter (proprietary, not RFC 6749). Sent when
+   *  the client is configured with an explicit audience. */
+  readonly audience?: string;
   /** Provider-specific extras (e.g. Google's `access_type=offline`). */
   readonly extraParams?: Readonly<Record<string, string>>;
   readonly endpointUrlPolicy?: OAuthEndpointUrlPolicy;
@@ -159,6 +162,9 @@ export const buildAuthorizationUrl = (input: BuildAuthorizationUrlInput): string
   url.searchParams.set("code_challenge", input.codeChallenge);
   if (input.resource) {
     url.searchParams.set("resource", input.resource);
+  }
+  if (input.audience) {
+    url.searchParams.set("audience", input.audience);
   }
   if (input.extraParams) {
     for (const [k, v] of Object.entries(input.extraParams)) {
@@ -512,6 +518,9 @@ export type ExchangeAuthorizationCodeInput = {
    *  the token request when the client knows the resource it intends
    *  to call. */
   readonly resource?: string;
+  /** Auth0-style `audience` parameter (proprietary, not RFC 6749). Sent when
+   *  the client is configured with an explicit audience. */
+  readonly audience?: string;
   readonly timeoutMs?: number;
   readonly endpointUrlPolicy?: OAuthEndpointUrlPolicy;
   readonly fetch?: typeof globalThis.fetch;
@@ -543,6 +552,9 @@ export const exchangeAuthorizationCode = (
       });
       if (input.resource) {
         params.set("resource", input.resource);
+      }
+      if (input.audience) {
+        params.set("audience", input.audience);
       }
       const response = await oauth.genericTokenEndpointRequest(
         as,
@@ -576,6 +588,9 @@ export type ExchangeClientCredentialsInput = {
   /** RFC 8707 Resource Indicator. MCP Authorization 2025-06-18 requires this
    *  on token requests when the client knows the protected resource. */
   readonly resource?: string;
+  /** Auth0-style `audience` parameter (proprietary, not RFC 6749). Sent when
+   *  the client is configured with an explicit audience. */
+  readonly audience?: string;
   readonly timeoutMs?: number;
   readonly endpointUrlPolicy?: OAuthEndpointUrlPolicy;
   readonly fetch?: typeof globalThis.fetch;
@@ -598,6 +613,9 @@ export const exchangeClientCredentials = (
       }
       if (input.resource) {
         params.set("resource", input.resource);
+      }
+      if (input.audience) {
+        params.set("audience", input.audience);
       }
       const response = await oauth.clientCredentialsGrantRequest(
         as,
@@ -635,6 +653,9 @@ export type RefreshAccessTokenInput = {
    *  refresh requests so the new access token's audience is bound to
    *  the same resource. */
   readonly resource?: string;
+  /** Auth0-style `audience` parameter (proprietary, not RFC 6749). Sent when
+   *  the client is configured with an explicit audience. */
+  readonly audience?: string;
   readonly timeoutMs?: number;
   readonly endpointUrlPolicy?: OAuthEndpointUrlPolicy;
   readonly fetch?: typeof globalThis.fetch;
@@ -660,6 +681,9 @@ export const refreshAccessToken = (
       }
       if (input.resource) {
         extraParams.set("resource", input.resource);
+      }
+      if (input.audience) {
+        extraParams.set("audience", input.audience);
       }
       const additionalParameters =
         Array.from(extraParams.keys()).length > 0 ? extraParams : undefined;

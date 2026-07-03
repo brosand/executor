@@ -219,6 +219,7 @@ const OAuthClientOutput = Schema.Struct({
   authorizationUrl: Schema.String,
   tokenUrl: Schema.String,
   resource: Schema.optional(Schema.NullOr(Schema.String)),
+  audience: Schema.optional(Schema.NullOr(Schema.String)),
   clientId: Schema.String,
   origin: Schema.Union([
     Schema.Struct({ kind: Schema.Literal("manual") }),
@@ -243,6 +244,7 @@ const OAuthCreateClientInput = Schema.Struct({
   grant: OAuthGrantSchema,
   clientId: Schema.String,
   resource: Schema.optional(Schema.NullOr(Schema.String)),
+  audience: Schema.optional(Schema.NullOr(Schema.String)),
 });
 // Browser-handoff for a CONFIDENTIAL OAuth app: carries only the NON-secret
 // fields the form pre-fills. The client secret is typed by the human in the web
@@ -257,6 +259,7 @@ const OAuthCreateClientHandoffInput = Schema.Struct({
   authorizationUrl: Schema.optional(Schema.String),
   tokenUrl: Schema.optional(Schema.String),
   resource: Schema.optional(Schema.NullOr(Schema.String)),
+  audience: Schema.optional(Schema.NullOr(Schema.String)),
   label: Schema.optional(Schema.String),
 });
 const OAuthCreateClientHandoffOutput = Schema.Struct({
@@ -488,6 +491,7 @@ const oauthClientCreateHandoffUrl = (
   if (input.authorizationUrl !== undefined) search.set("authorizationUrl", input.authorizationUrl);
   if (input.tokenUrl !== undefined) search.set("tokenUrl", input.tokenUrl);
   if (input.resource != null && input.resource.length > 0) search.set("resource", input.resource);
+  if (input.audience != null && input.audience.length > 0) search.set("audience", input.audience);
   if (input.label !== undefined) search.set("label", input.label);
   const orgPrefix = orgSlug !== undefined && orgSlug.length > 0 ? `/${orgSlug}` : "";
   const path = `${orgPrefix}/integrations/${encodeURIComponent(input.integration)}?${search.toString()}`;
@@ -676,6 +680,7 @@ export const coreToolsPlugin = definePlugin((options: CoreToolsPluginOptions = {
                 authorizationUrl: client.authorizationUrl,
                 tokenUrl: client.tokenUrl,
                 resource: client.resource ?? null,
+                audience: client.audience ?? null,
                 clientId: client.clientId,
               })),
             })),
@@ -711,6 +716,7 @@ export const coreToolsPlugin = definePlugin((options: CoreToolsPluginOptions = {
                 // `oauth.clients.createHandoff`.
                 clientSecret: "",
                 resource: input.resource ?? null,
+                audience: input.audience ?? null,
               }),
               (client) => ({ client: String(client) }),
             ),

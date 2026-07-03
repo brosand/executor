@@ -61,6 +61,9 @@ export interface OAuthClient {
   /** RFC 8707 Resource Indicator (MCP). Carried so the refresh request can keep
    *  the re-minted token bound to the same resource. Null/omitted otherwise. */
   readonly resource?: string | null;
+  /** Auth0-style `audience` sent on authorize + token requests. Proprietary
+   *  (not part of RFC 6749/8707). Null/omitted for providers that don't use it. */
+  readonly audience?: string | null;
 }
 
 export type OAuthClientOrigin =
@@ -85,6 +88,7 @@ export interface OAuthClientSummary {
   readonly authorizationUrl: string;
   readonly tokenUrl: string;
   readonly resource?: string | null;
+  readonly audience?: string | null;
   readonly clientId: string;
   readonly origin: OAuthClientOrigin;
 }

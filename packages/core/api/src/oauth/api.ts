@@ -65,6 +65,7 @@ const CreateClientPayload = Schema.Struct({
   clientId: Schema.String,
   clientSecret: Schema.String,
   resource: Schema.optional(Schema.NullOr(Schema.String)),
+  audience: Schema.optional(Schema.NullOr(Schema.String)),
 });
 
 const CreateClientResponse = Schema.Struct({
@@ -109,6 +110,7 @@ const OAuthClientSummaryResponse = Schema.Struct({
   authorizationUrl: Schema.String,
   tokenUrl: Schema.String,
   resource: Schema.optional(Schema.NullOr(Schema.String)),
+  audience: Schema.optional(Schema.NullOr(Schema.String)),
   clientId: Schema.String,
   origin: Schema.Union([
     Schema.Struct({ kind: Schema.Literal("manual") }),

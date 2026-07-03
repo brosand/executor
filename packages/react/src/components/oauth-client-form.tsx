@@ -39,6 +39,10 @@ export interface OAuthClientFormPrefill {
   readonly authorizationUrl?: string;
   readonly tokenUrl?: string;
   readonly resource?: string | null;
+  /** Auth0-style `audience` sent on authorize + token requests (proprietary,
+   *  not RFC 6749/8707). Prefilled from a handoff; editable in the endpoints
+   *  section. */
+  readonly audience?: string | null;
   /** Template-DECLARED scopes (e.g. an OpenAPI bundle's scope union). Immutable
    *  in the form and authoritative — always sent at registration, surviving
    *  Discover. */
@@ -150,6 +154,7 @@ export function OAuthClientForm(props: {
   const [authorizationUrl, setAuthorizationUrl] = useState(prefill?.authorizationUrl ?? "");
   const [tokenUrl, setTokenUrl] = useState(prefill?.tokenUrl ?? "");
   const [resource, setResource] = useState(prefill?.resource ?? null);
+  const [audience, setAudience] = useState(prefill?.audience ?? "");
   // Scopes to register with DCR. The form has no scopes input (DCR sends them
   // verbatim). Declared scopes are the integration's TEMPLATE scopes — immutable
   // and authoritative, so they survive Discover. Discovered scopes are seeded
@@ -290,6 +295,7 @@ export function OAuthClientForm(props: {
         clientId: clientId.trim(),
         clientSecret: clientSecret.trim(),
         resource,
+        audience: audience.trim().length > 0 ? audience.trim() : null,
       },
       reactivityKeys: oauthClientWriteKeys,
     });
@@ -537,6 +543,22 @@ export function OAuthClientForm(props: {
               placeholder="https://issuer.example.com/token"
               value={tokenUrl}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTokenUrl(e.target.value)}
+              className="font-mono"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="oauth-audience" className="text-xs text-muted-foreground">
+              Audience
+              <span className="font-normal text-muted-foreground/70">
+                optional — sent as the `audience` param in token requests (e.g. Auth0)
+              </span>
+            </Label>
+            <Input
+              id="oauth-audience"
+              placeholder="https://your-tenant.auth0.com/api/v2/"
+              value={audience}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAudience(e.target.value)}
               className="font-mono"
             />
           </div>
